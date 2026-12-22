@@ -56,7 +56,15 @@ async def home(request: Request):
 
 @app.get("/login", response_class=HTMLResponse)
 async def login_page(request: Request):
-    return templates.TemplateResponse("login.html", {"request": request, "csrf": csrf_token(request), "error": None, "app_name": APP_NAME})
+    return templates.TemplateResponse(
+    request=request,
+    name="login.html",
+    context={
+        "csrf": csrf_token(request),
+        "error": None,
+        "app_name": APP_NAME
+    }
+)
 
 @app.post("/login", response_class=HTMLResponse)
 async def login(request: Request, username: str = Form(...), password: str = Form(...), csrf: str = Form(...)):
