@@ -1,4 +1,3 @@
-```python
 from __future__ import annotations
 
 import csv
@@ -551,4 +550,3 @@ async def export_csv(
             )
         },
     )
-```
