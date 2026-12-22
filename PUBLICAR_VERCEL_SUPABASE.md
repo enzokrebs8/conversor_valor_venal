@@ -33,7 +33,7 @@ where email = 'admin@exemplo.gov.br';
 ## 3. Publicar na Vercel
 1. Descompacte este ZIP e envie a pasta do projeto para um repositório **GitHub privado**. Não envie `.env`, senhas ou chaves.
 2. Acesse https://vercel.com, escolha **Add New → Project** e importe o repositório.
-3. A Vercel deve detectar **FastAPI/Python** pelo `requirements.txt` e `pyproject.toml`. Root Directory: `./`. Não sobrescreva os arquivos de configuração nem informe Build Command/Output Directory personalizados.
+3. Em **Root Directory**, selecione a pasta que contém diretamente `pyproject.toml`, `requirements.txt`, `vercel.json` e a pasta `app/`. Se você enviou o conteúdo do projeto diretamente para a raiz do repositório, use `./`. Se manteve a pasta `conversor_valor_venal_web` dentro do repositório, selecione `conversor_valor_venal_web`. A Vercel deve detectar **FastAPI/Python** pelas dependências declaradas tanto em `pyproject.toml` quanto em `requirements.txt`. Não sobrescreva os arquivos de configuração nem informe Build Command/Output Directory personalizados.
 4. Em **Settings → Environment Variables**, cadastre: `APP_NAME`, `SECRET_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SESSION_HTTPS_ONLY=true`, `SESSION_MAX_AGE=3600`.
 5. Gere `SECRET_KEY` localmente com Python: `python -c "import secrets; print(secrets.token_urlsafe(48))"`. Cole o resultado na Vercel.
 6. Marque as variáveis para Production (e Preview somente se for usar ambiente de teste). Clique **Deploy**.
@@ -56,6 +56,11 @@ where email = 'admin@exemplo.gov.br';
 - A chave `anon`/publishable é destinada ao cliente, mas a segurança dos dados depende das políticas RLS do SQL. Nunca publique a `service_role`/secret key.
 - A Vercel Hobby é voltada a uso pessoal/não comercial segundo seus termos. Antes de usar para atividade institucional da Prefeitura, confirme por escrito a elegibilidade com a Vercel e obtenha aprovação da TI/encarregado de dados. Se não for permitido, use plano/infraestrutura institucional autorizada.
 - A Vercel tem execução serverless e limites de duração/uso. Esta versão não executa navegador Playwright, tarefas persistentes ou scraping.
+
+## Correção de dependências (versão 1.0.1)
+- As dependências agora estão declaradas em `pyproject.toml` e `requirements.txt`, para a Vercel reconhecer e instalar FastAPI antes de importar `app/main.py`.
+- O runtime Python está fixado em 3.12 por `.python-version`.
+- A entrada local correta é `uvicorn app.main:app --reload`.
 
 ## Estrutura principal
 - `app/main.py`: entrada ASGI FastAPI identificada pelo `pyproject.toml`.
