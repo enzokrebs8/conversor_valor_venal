@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-3"><a href="/history">← Voltar ao histórico</a></div><div class="card border-0 shadow-sm"><div class="card-body p-4">
+<div class="eyebrow">REGISTRO #{{ row.id }}</div><h1 class="h3">Consulta do CCI {{ row.cci }}</h1>
+<p class="text-secondary">Registrado em {{ row.created_at }} por {{ row.display_name }} ({{ row.username }})</p>
+<table class="table"><tbody>
+<tr><th>Área edificada 2025</th><td>{{ row.edificada_2025 }}</td></tr><tr><th>Área do terreno 2025</th><td>{{ row.terreno_2025 }}</td></tr><tr><th>Total venal 2025</th><td>{{ row.total_2025 }}</td></tr>
+<tr><th>Valor venal da época</th><td>{{ row.value_epoch }}</td></tr><tr><th>Índice</th><td>{{ row.index_name }}</td></tr><tr><th>Período</th><td>{{ row.start_date }} a {{ row.end_date }}</td></tr><tr><th>Valor corrigido da base 1.000</th><td>{{ row.corrected_1000 }}</td></tr>
+<tr><th>Fator</th><td>{{ row.factor }}</td></tr><tr><th>X corrigido</th><td class="fw-bold">{{ row.result_x }}</td></tr><tr><th>Diferença X − 2025</th><td>{{ row.difference }} ({{ row.difference_percent }}%)</td></tr><tr><th>Origem dos valores SMAR</th><td>{{ row.source_smar }}</td></tr><tr><th>Observações</th><td>{{ row.notes or "—" }}</td></tr>
+</tbody></table><button class="btn btn-outline-primary" onclick="window.print()">Imprimir / Salvar PDF</button>
+</div></div>
+{% endblock %}

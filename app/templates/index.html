@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-4"><div class="eyebrow">FERRAMENTA ADMINISTRATIVA</div><h1 class="h2 fw-bold">Conversor de Valor Venal</h1><p class="text-secondary mb-0">Consulta cadastral, atualização monetária e registro de conferência.</p></div>
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+<form method="post" action="/calculate" id="calc-form">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="card section-card mb-3"><div class="card-body p-4">
+<div class="section-title"><span>1</span><div><h2 class="h5 mb-0">Consulta do imóvel</h2><small class="text-secondary">Informe o CCI e escolha como obter os valores.</small></div></div>
+<div class="row g-3 align-items-end mt-1"><div class="col-md-5"><label class="form-label">CCI</label><input class="form-control" name="cci" id="cci" required placeholder="Número do cadastro imobiliário"></div>
+<div class="col-md-7"><span class="badge text-bg-secondary">Consulta manual nesta versão</span></div></div>
+<div class="form-text mt-2" id="smar-status">A integração automática com o SMAR APD ficará para uma etapa futura, mediante autorização institucional. Consulte o cadastro e transcreva os valores exibidos no sistema.</div>
+<input type="hidden" name="source_smar" id="source-smar" value="manual">
+<div class="row g-3 mt-1"><div class="col-md-6"><label class="form-label">Área edificada — 2025 (R$)</label><input class="form-control money" name="edificada" id="edificada" inputmode="decimal" placeholder="0,00" required></div>
+<div class="col-md-6"><label class="form-label">Área do terreno — 2025 (R$)</label><input class="form-control money" name="terreno" id="terreno" inputmode="decimal" placeholder="0,00" required></div></div>
+<div class="alert alert-light border mt-3 mb-0 d-flex justify-content-between"><span>Total venal de 2025</span><strong id="total-preview">R$ 0,00</strong></div>
+</div></div>
+<div class="card section-card mb-3"><div class="card-body p-4">
+<div class="section-title"><span>2</span><div><h2 class="h5 mb-0">Correção monetária — Banco Central</h2><small class="text-secondary">Índice padrão IPC-SP (FIPE), base fixa de 1.000.</small></div></div>
+<div class="row g-3 mt-1"><div class="col-md-4"><label class="form-label">Índice</label><input class="form-control" value="IPC-SP (FIPE)" readonly></div>
+<div class="col-md-3"><label class="form-label">Data inicial</label><input class="form-control" name="start_date" id="start-date" value="01/1994" required></div>
+<div class="col-md-3"><label class="form-label">Data final</label><input class="form-control" name="end_date" id="end-date" value="01/2026" required></div>
+<div class="col-md-2"><label class="form-label">Base</label><input class="form-control" value="1.000" readonly></div></div>
+<div class="d-flex flex-wrap align-items-end gap-2 mt-3"><div class="flex-grow-1"><label class="form-label">Valor corrigido de 1.000 (R$)</label><input class="form-control money" name="corrected_1000" id="corrected-1000" required placeholder="Informe o resultado do BCB"></div>
+<a class="btn btn-outline-secondary" target="_blank" rel="noopener" href="https://www3.bcb.gov.br/CALCIDADAO/publico/exibirFormCorrecaoValores.do?aba=1&method=exibirFormCorrecaoValores">Abrir Calculadora do Cidadão</a></div>
+<div class="form-text mt-2" id="bcb-status">Abra a Calculadora do Cidadão, confira o índice, as datas e a base 1.000; depois informe aqui o valor corrigido apresentado.</div>
+</div></div>
+<div class="card section-card mb-3"><div class="card-body p-4">
+<div class="section-title"><span>3</span><div><h2 class="h5 mb-0">Valor histórico e observações</h2><small class="text-secondary">Informe o valor nominal na unidade monetária vigente na época.</small></div></div>
+<div class="row g-3 mt-1"><div class="col-md-6"><label class="form-label">Valor venal da época</label><input class="form-control money" name="epoch_value" required placeholder="Ex.: 150000,00"></div>
+<div class="col-md-6"><label class="form-label">Observações para auditoria</label><input class="form-control" name="notes" placeholder="Documento, exercício, moeda histórica etc."></div></div>
+<div class="alert alert-warning mt-3 mb-0 small"><strong>Atenção:</strong> identificar corretamente a moeda e a competência histórica. A correção por IPC-SP não substitui automaticamente conversões de denominação monetária (cortes de zeros). Não aplique conversões duas vezes.</div>
+</div></div>
+<div class="d-flex justify-content-end mb-4"><button class="btn btn-primary btn-lg px-5">Calcular e registrar consulta</button></div>
+</form>
+{% if result %}
+<div class="card result-card mb-4"><div class="card-body p-4">
+<div class="d-flex justify-content-between flex-wrap"><div><div class="eyebrow">RESULTADO REGISTRADO • #{{ result.id }}</div><h2 class="h4">Resumo da consulta</h2></div><span class="badge text-bg-success align-self-start">Salvo no histórico</span></div>
+<div class="row g-3 mt-1"><div class="col-md-4"><div class="metric"><small>Total venal 2025</small><strong>R$ {{ result.total_fmt }}</strong></div></div>
+<div class="col-md-4"><div class="metric"><small>Fator IPC-SP</small><strong>{{ result.factor_fmt }}</strong></div></div>
+<div class="col-md-4"><div class="metric highlight"><small>X — valor histórico corrigido</small><strong>R$ {{ result.x_fmt }}</strong></div></div></div>
+<hr><p class="mb-1"><strong>Fórmula:</strong> X = valor venal da época × (valor corrigido de 1.000 ÷ 1.000)</p>
+<p class="mb-1">X = {{ result.value_epoch }} × {{ result.factor }} = <strong>{{ result.result_x }}</strong></p>
+<p class="mb-1">Diferença X − total 2025: <strong>R$ {{ result.diff_fmt }}</strong> ({{ result.percent_fmt }}%)</p>
+<p class="text-secondary small mb-0">Responsável: {{ result.display_name }} • CCI: {{ result.cci }} • {{ result.created_at }}</p>
+<a class="btn btn-outline-primary mt-3" href="/history/{{ result.id }}">Ver registro completo</a>
+</div></div>
+{% endif %}
+{% endblock %}
